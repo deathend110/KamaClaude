@@ -19,6 +19,9 @@ uv.lock
 # 提示词文件忽略
 prompt.md
 
+# docs文档
+docs/
+
 #  图片忽略
 *.png
 *.jpg
