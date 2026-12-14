@@ -26,3 +26,9 @@ docs/
 *.png
 *.jpg
 *.jpeg
+
+
+# 忽略graphify文件
+.agents/
+graphify-out/
+GLOSSARY.md
