@@ -45,7 +45,7 @@ async def running_daemon(free_port: int) -> AsyncGenerator[subprocess.Popen[byte
 
     yield proc
 
-    proc.terminate()
+    proc.terminate() # yield出proc，测试结束了。用 terminate() 发送signal.SIGINT给进程，触发 app 的 shutdown
     try:
         proc.wait(timeout=2)
     except subprocess.TimeoutExpired:
