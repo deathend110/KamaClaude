@@ -71,7 +71,9 @@ class StdoutPrinter:
 
 # 执行 kama run --goal "..." 命令
 def cmd_run(goal: str, config: KamaConfig) -> None:
+    # 负责打印终端输出的
     printer = StdoutPrinter()
+    # 负责组装所有零件的 AgentRunner 生成runid 创建目录 接线EventBus
     runner = AgentRunner(config, extra_handlers=[printer.handle])
     try:
         asyncio.run(runner.run(goal))
