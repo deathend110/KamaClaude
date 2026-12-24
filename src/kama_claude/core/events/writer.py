@@ -30,11 +30,14 @@ class EventWriter:
 
     # 将事件序列化为 JSON 行并写入文件，写入失败时记录日志但不抛出异常
     async def handle(self, event: BaseModel) -> None:
+        '''
+        将事件序列化为 JSON 行并写入文件，写入失败时记录日志但不抛出异常
+        '''
         if self._file is None:
             return
         try:
             self._file.write(event.model_dump_json() + "\n")
-            self._file.flush()
+            self._file.flush()  # 立即刷盘，不等缓冲区满
         except (OSError, ValueError) as e:
             logger.error("EventWriter: failed to write event: %s", e)
 

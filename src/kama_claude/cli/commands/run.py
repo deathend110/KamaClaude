@@ -22,6 +22,7 @@ from kama_claude.core.runner import AgentRunner
 
 
 class StdoutPrinter:
+    '''订阅事件总线并将运行进度格式化打印到终端'''
     # 订阅事件总线并将运行进度格式化打印到终端
     def __init__(self) -> None:
         self._inline = False  # True while LLM tokens are mid-line

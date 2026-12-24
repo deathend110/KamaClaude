@@ -16,6 +16,7 @@ def _now() -> str:
 
 
 class AgentLoop:
+    '''控制循环'''
     # 初始化循环所需的三个依赖：LLM provider、工具注册表、事件总线
     def __init__(
         self,

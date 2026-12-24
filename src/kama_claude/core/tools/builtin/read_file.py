@@ -27,6 +27,7 @@ class ReadFileTool(BaseTool):
 
     # 读取文件内容；超 512KB 截断；禁止 .. 路径遍历
     async def invoke(self, params: dict[str, object]) -> ToolResult:
+        '''读取文件内容；超 512KB 截断；禁止 .. 路径遍历'''
         path_str = str(params["path"])
 
         if ".." in Path(path_str).parts:

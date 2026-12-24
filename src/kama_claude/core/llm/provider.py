@@ -42,10 +42,12 @@ class AnthropicProvider:
         bus: EventBus,
         run_id: str,
     ) -> LlmResponse:
+        # 告诉监听者用了哪个模型
         await bus.publish(
             LlmModelSelectedEvent(run_id=run_id, model=self._model, strategy="static", ts=_now())
         )
 
+        # system prompt：告诉 LLM 它是谁、能做什么
         system: list[dict[str, object]] = [
             {"type": "text", "text": _SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}},
         ]
@@ -67,6 +69,7 @@ class AnthropicProvider:
 
         text_parts: list[str] = []
 
+         # 流式调用
         async with self._client.messages.stream(**kwargs) as stream:
             async for text in stream.text_stream:
                 await bus.publish(LlmTokenEvent(run_id=run_id, token=text, ts=_now()))
@@ -88,6 +91,7 @@ class AnthropicProvider:
             )
         )
 
+        # 流结束后，从 final_message 里提取工具调用信息：
         tool_calls: list[ToolCallBlock] = []
         for block in final_message.content:
             if block.type == "tool_use":

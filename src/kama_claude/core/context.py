@@ -6,6 +6,7 @@ from typing import Any
 
 @dataclass
 class ExecutionContext:
+    '''agent 的工作记忆，在整个循环里被所有组件共享和修改：'''
     run_id: str
     goal: str
     max_steps: int
@@ -14,19 +15,24 @@ class ExecutionContext:
     status: str = "running"  # "running" | "success" | "failed"
     reason: str | None = None
 
-    # 初始化时将 goal 作为第一条用户消息写入消息历史
+    # goal 在初始化时自动变成第一条对话消息
     def __post_init__(self) -> None:
+        '''初始化时将 goal 作为第一条用户消息写入消息历史'''
         if not self.messages:
             self.messages.append({"role": "user", "content": self.goal})
 
     # 将 LLM 响应的 content blocks 追加为 assistant 消息
     def add_assistant_message(self, content: list[Any]) -> None:
+        '''将 LLM 响应的 content blocks 追加为 assistant 消息'''
         self.messages.append({"role": "assistant", "content": content})
 
     # 将工具调用结果追加为 user 消息；同一步的多个结果共享同一条消息
+    # 同一步的多个工具结果必须合并在同一条消息里（Anthropic API 的要求）
     def add_tool_result(
         self, tool_use_id: str, content: str, is_error: bool = False
     ) -> None:
+        '''将工具调用结果追加为 user 消息；同一步的多个结果共享同一条消息'''
+        
         block: dict[str, Any] = {
             "type": "tool_result",
             "tool_use_id": tool_use_id,

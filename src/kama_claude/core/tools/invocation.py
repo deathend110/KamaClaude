@@ -53,6 +53,7 @@ async def invoke_tool(
     run_id: str,
     timeout: float = _DEFAULT_TIMEOUT,
 ) -> ToolResult:
+    '''校验参数、限时调用工具、发布进度事件，返回 ToolResult 不抛异常 '''
     t0 = time.monotonic()
 
     await bus.publish(
@@ -68,6 +69,7 @@ async def invoke_tool(
     def elapsed() -> int:
         return int((time.monotonic() - t0) * 1000)
 
+    # 查找工具
     tool = registry.get(tool_call.name)
     if tool is None:
         return await _fail(
@@ -75,6 +77,7 @@ async def invoke_tool(
             "runtime_error", f"unknown tool: {tool_call.name}", elapsed(),
         )
 
+    # 检查必填参数
     required: list[str] = cast(list[str], tool.input_schema.get("required", []))
     missing = [p for p in required if p not in tool_call.input]
     if missing:
@@ -83,6 +86,7 @@ async def invoke_tool(
             "schema_error", f"missing required parameters: {', '.join(missing)}", elapsed(),
         )
 
+    # 执行工具，最多等 10 秒
     try:
         result = await asyncio.wait_for(tool.invoke(dict(tool_call.input)), timeout=timeout)
         ms = elapsed()
@@ -106,6 +110,7 @@ async def invoke_tool(
             bus, run_id, tool_call,
             "timeout", f"tool timed out after {timeout}s", elapsed(),
         )
+    # invoke_tool 需要截获全部工具调用的error，把工具调用错误转成错误结果交给LLM
     except Exception as exc:
         return await _fail(
             bus, run_id, tool_call,
